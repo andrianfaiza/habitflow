@@ -34,9 +34,18 @@ function playNote(context, frequency, startTime, duration) {
 export function playCompletionSound() {
   const context = getAudioContext()
   if (!context) return
-  if (context.state === 'suspended') context.resume()
 
-  const now = context.currentTime
-  playNote(context, 659.25, now, 0.16) // E5
-  playNote(context, 987.77, now + 0.09, 0.24) // B5
+  function chime() {
+    const now = context.currentTime
+    playNote(context, 659.25, now, 0.16) // E5
+    playNote(context, 987.77, now + 0.09, 0.24) // B5
+  }
+
+  // While suspended, currentTime is frozen: notes scheduled right away would
+  // all play at once when the context resumes. Wait for the resume instead.
+  if (context.state === 'suspended') {
+    context.resume().then(chime).catch(() => {})
+    return
+  }
+  chime()
 }

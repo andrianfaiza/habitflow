@@ -126,7 +126,7 @@ export function NotificationBell() {
                       type="button"
                       onClick={() => dismiss(item.id)}
                       aria-label={t('notifications.dismiss')}
-                      className="rounded-full p-1 text-on-surface-variant opacity-0 transition-opacity hover:bg-error/10 hover:text-error group-hover:opacity-100"
+                      className="rounded-full p-1 text-on-surface-variant opacity-0 transition-opacity hover:bg-error/10 hover:text-error group-hover:opacity-100 focus-visible:opacity-100"
                     >
                       <X size={14} />
                     </button>

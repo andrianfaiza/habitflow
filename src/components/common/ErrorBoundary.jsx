@@ -49,7 +49,8 @@ class ErrorBoundary extends Component {
             <p className="mb-6 text-center text-on-surface-variant">
               An unexpected error occurred. Please try refreshing the page.
             </p>
-            {this.state.error && (
+            {/* Stack trace stays developer-only; users just see the message. */}
+            {import.meta.env.DEV && this.state.error && (
               <details className="mb-4 rounded-2xl bg-surface-variant p-4">
                 <summary className="cursor-pointer font-semibold text-on-surface">
                   Error details
