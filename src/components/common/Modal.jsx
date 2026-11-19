@@ -1,21 +1,62 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useTranslation } from '../../i18n'
 
-// Accessible dialog rendered in a portal. Closes on backdrop click or Escape.
+// Accessible dialog with focus trap, scroll lock, and restoration of focus.
 export function Modal({ open, onClose, title, children, footer }) {
   const { t } = useTranslation()
+  const dialogRef = useRef(null)
+  const previouslyFocused = useRef(null)
 
   useEffect(() => {
     if (!open) return undefined
+    previouslyFocused.current = document.activeElement
+    const dialog = dialogRef.current
 
-    // Close the dialog when the user presses Escape.
-    function handleKey(event) {
-      if (event.key === 'Escape') onClose()
+    // Gather all focusable elements inside the dialog.
+    const getFocusable = () => {
+      const candidates = dialog?.querySelectorAll(
+        'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex=\"-1\"])'
+      ) ?? []
+      return Array.from(candidates).filter((el) => !el.hasAttribute('disabled'))
     }
+
+    // Focus either an element with `autofocus`, otherwise the first focusable.
+    const focusable = getFocusable()
+    const initial = dialog?.querySelector('[autofocus]') ?? (focusable[0] ?? null)
+    if (initial) initial.focus()
+
+    // Prevent background scroll.
+    document.body.style.overflow = 'hidden'
+
+    function handleKey(event) {
+      if (event.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusable = getFocusable()
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
     document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('keydown', handleKey)
+      document.body.style.overflow = ''
+      if (previouslyFocused.current instanceof HTMLElement) {
+        previouslyFocused.current.focus()
+      }
+    }
   }, [open, onClose])
 
   if (!open) return null
@@ -30,6 +71,7 @@ export function Modal({ open, onClose, title, children, footer }) {
       />
       {/* Dialog surface */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -47,11 +89,11 @@ export function Modal({ open, onClose, title, children, footer }) {
           </button>
         </div>
         <div className="max-h-[70vh] overflow-y-auto px-6 py-4">{children}</div>
-        {footer ? (
-          <div className="flex items-center justify-end gap-2 border-t border-outline-variant px-6 py-4">
+        {footer && (
+          <div className="border-t border-outline-variant px-6 py-4 flex justify-end gap-2">
             {footer}
           </div>
-        ) : null}
+        )}
       </div>
     </div>,
     document.body,
