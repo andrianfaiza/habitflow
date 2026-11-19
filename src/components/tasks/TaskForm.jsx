@@ -151,7 +151,7 @@ export function TaskForm({ open, onClose, onSubmit, initialTask = null, defaultD
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="task-recurrence" className="text-sm font-medium text-on-surface-variant">
-            {t('tasks.form.recurrence') || 'Repeat'}
+            {t('tasks.form.recurrence')}
           </label>
           <select
             id="task-recurrence"
@@ -159,15 +159,15 @@ export function TaskForm({ open, onClose, onSubmit, initialTask = null, defaultD
             value={form.recurrence}
             onChange={(e) => update('recurrence', e.target.value)}
           >
-            <option value="none">{t('tasks.form.recurrenceNone') || 'Does not repeat'}</option>
-            <option value="daily">{t('tasks.form.recurrenceDaily') || 'Daily'}</option>
-            <option value="weekly">{t('tasks.form.recurrenceWeekly') || 'Weekly'}</option>
-            <option value="monthly">{t('tasks.form.recurrenceMonthly') || 'Monthly'}</option>
+            <option value="none">{t('tasks.form.recurrenceNone')}</option>
+            <option value="daily">{t('tasks.form.recurrenceDaily')}</option>
+            <option value="weekly">{t('tasks.form.recurrenceWeekly')}</option>
+            <option value="monthly">{t('tasks.form.recurrenceMonthly')}</option>
           </select>
         </div>
         {form.recurrence !== 'none' && (
           <Input
-            label={t('tasks.form.recurrenceEndDate') || 'Repeat until'}
+            label={t('tasks.form.recurrenceEndDate')}
             type="date"
             value={form.recurrence_end_date}
             onChange={(e) => update('recurrence_end_date', e.target.value)}
