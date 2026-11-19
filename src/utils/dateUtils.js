@@ -142,6 +142,11 @@ export function buildDateRange(startKey, endKey) {
     keys.push(cursor)
     cursor = addDays(cursor, 1)
   }
+  // A range that hits the guard is truncated; make that visible instead of
+  // returning a quietly shortened list.
+  if (diffInDays(cursor, endKey) <= 0) {
+    console.warn(`buildDateRange: range ${startKey}..${endKey} truncated at ${keys.length} days`)
+  }
   return keys
 }
 
