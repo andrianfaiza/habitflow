@@ -86,8 +86,17 @@ export function Settings() {
         await Promise.all([reloadTasks(), reloadHabits()])
         setStatus({ type: 'success', message: t('settings.resetSuccess') })
       } else if (dialog === 'delete') {
+        // The RPC deletes the auth.users row, so the session is already dead
+        // by the time signOut() runs — it must never block the exit. A full
+        // reload afterwards guarantees no cached state keeps pointing at the
+        // deleted account (the "app destroyed after delete" bug).
         await deleteAccount()
-        await signOut()
+        try {
+          await signOut()
+        } catch {
+          // Server-side session invalid; clearing the local one is enough.
+        }
+        window.location.assign('/')
         return
       }
       setDialog(null)
